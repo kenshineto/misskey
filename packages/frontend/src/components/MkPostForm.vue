@@ -355,28 +355,32 @@ if (props.mention) {
 	text.value += ' ';
 }
 
-if (replyTargetNote.value && (replyTargetNote.value.user.username !== $i.username || (replyTargetNote.value.user.host != null && replyTargetNote.value.user.host !== localHost))) {
-	text.value = `@${replyTargetNote.value.user.username}${replyTargetNote.value.user.host != null ? '@' + toASCII(replyTargetNote.value.user.host) : ''} `;
-}
+if (replyTargetNote.value) {
+	const replyUserAcct = Misskey.acct.fromUser(replyTargetNote.value.user);
 
-if (replyTargetNote.value && replyTargetNote.value.text != null) {
-	const ast = mfm.parse(replyTargetNote.value.text);
-	const otherHost = replyTargetNote.value.user.host;
+	if (replyTargetNote.value.user.username !== $i.username || (replyUserAcct.host != null && replyUserAcct.host !== localHost)) {
+		text.value = `@${replyUserAcct.username}${replyUserAcct.host != null ? '@' + toASCII(replyUserAcct.host) : ''} `;
+	}
 
-	for (const x of extractMentions(ast)) {
-		const mention = x.host ?
-			`@${x.username}@${toASCII(x.host)}` :
-			(otherHost == null || otherHost === localHost) ?
-				`@${x.username}` :
-				`@${x.username}@${toASCII(otherHost)}`;
+	if (replyTargetNote.value.text != null) {
+		const ast = mfm.parse(replyTargetNote.value.text);
+		const otherHost = replyUserAcct.host;
 
-		// 自分は除外
-		if ($i.username === x.username && (x.host == null || x.host === localHost)) continue;
+		for (const x of extractMentions(ast)) {
+			const mention = x.host ?
+				`@${x.username}@${toASCII(x.host)}` :
+				(otherHost == null || otherHost === localHost) ?
+					`@${x.username}` :
+					`@${x.username}@${toASCII(otherHost)}`;
 
-		// 重複は除外
-		if (text.value.includes(`${mention} `)) continue;
+			// 自分は除外
+			if ($i.username === x.username && (x.host == null || x.host === localHost)) continue;
 
-		text.value += `${mention} `;
+			// 重複は除外
+			if (text.value.includes(`${mention} `)) continue;
+
+			text.value += `${mention} `;
+		}
 	}
 }
 
@@ -443,7 +447,7 @@ function checkMissingMention() {
 		const ast = mfm.parse(text.value);
 
 		for (const x of extractMentions(ast)) {
-			if (!visibleUsers.value.some(u => (u.username === x.username) && ((u.host === x.host) || (x.host === host && u.host == null)))) {
+			if (!visibleUsers.value.some(u => (u.username === x.username) && ((u.host === x.host) || (x.host === localHost && u.host == null)))) {
 				hasNotSpecifiedMentions.value = true;
 				return;
 			}

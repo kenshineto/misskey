@@ -28,7 +28,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <script lang="ts" setup>
 import tinycolor from 'tinycolor2';
-<<<<<<< HEAD
 import { qrcode } from 'etiket/qr';
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { url, localHost } from '@@/js/config.js';
